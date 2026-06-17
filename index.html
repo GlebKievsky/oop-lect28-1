@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="uk" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C# Exceptions Guide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      // Налаштування Tailwind для темної теми та анімацій
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            animation: {
+              "fade-in": "fadeIn 0.5s ease-out forwards",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+
+      // Застосування теми відразу для уникнення "білого спалаху"
+      let currentTheme = "system";
+      const checkDark = () =>
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (checkDark()) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    </script>
+  </head>
+  <body
+    class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen font-sans selection:bg-indigo-200 dark:selection:bg-indigo-900 transition-colors duration-300"
+  >
+    <!-- Navbar -->
+    <nav
+      class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border-b border-gray-200 dark:border-gray-800"
+    >
+      <div
+        class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center"
+      >
+        <div
+          class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400"
+        >
+          <i data-lucide="book-open" class="w-7 h-7"></i>
+          <span class="text-xl font-black tracking-tight"
+            >C# Exceptions Guide</span
+          >
+        </div>
+
+        <!-- Theme Toggle -->
+        <div
+          class="flex bg-gray-200 dark:bg-gray-800 rounded-full p-1 shadow-inner"
+        >
+          <button
+            id="theme-light"
+            class="theme-btn p-2 rounded-full flex items-center transition-all duration-300 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            title="Світла тема"
+          >
+            <i data-lucide="sun" class="w-[18px] h-[18px]"></i>
+          </button>
+          <button
+            id="theme-system"
+            class="theme-btn p-2 rounded-full flex items-center transition-all duration-300 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            title="Системна тема"
+          >
+            <i data-lucide="monitor" class="w-[18px] h-[18px]"></i>
+          </button>
+          <button
+            id="theme-dark"
+            class="theme-btn p-2 rounded-full flex items-center transition-all duration-300 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            title="Темна тема"
+          >
+            <i data-lucide="moon" class="w-[18px] h-[18px]"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+      <header class="text-center space-y-6 mb-16">
+        <h1
+          class="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-600 pb-2"
+        >
+          Винятки
+        </h1>
+        <p class="text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+          Детальний розбір механізму обробки помилок. Інтерактивний посібник для
+          вивчення C# та екосистеми .NET 🚀
+        </p>
+      </header>
+
+      <section>
+        <h2 class="text-3xl font-bold mb-6 flex items-center">
+          <span
+            class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 w-10 h-10 rounded-lg flex items-center justify-center mr-3"
+            >1</span
+          >
+          Винятки в C#-програмах
+        </h2>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Нарешті програмісти додумалися регламентувати й автоматизувати обробку
+          помилок. Це сталося, коли винайшли винятки. Наразі за допомогою
+          механізму винятків у світі обробляється 80% позаштатних ситуацій. 🌍
+        </p>
+        <p class="text-lg leading-relaxed mb-4">
+          Якщо винятки придумав якийсь учений, то, найімовірніше, він захистив
+          на цьому матеріалі докторську дисертацію. Якщо ж їх вигадав
+          програміст, то він, можливо, отримав дружнє поплескування по плечу від
+          колег: «Начебто норм, бро». 🤜🤛
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-teal-50 border-teal-200 text-teal-900 dark:bg-teal-900/20 dark:border-teal-800/50 dark:text-teal-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="lightbulb" class="w-6 h-6 text-teal-500"></i>
+          </div>
+          <div>
+            <h4 class="font-bold mb-2 text-lg">
+              💡 Детальніше: А як було до винятків?
+            </h4>
+            <div class="leading-relaxed">
+              <p class="mb-2">
+                Раніше, коли винятків не існувало, програмісти використовували
+                так звані <strong>коди повернення (return codes)</strong>.
+                Наприклад, якщо функція повинна була поділити два числа, але
+                відбулося ділення на нуль, вона могла повертати число
+                <code>-1</code> або <code>0</code> як індикатор помилки.
+              </p>
+              <p>
+                Але виникала проблема: що, якщо <code>-1</code> — це правильний
+                математичний результат? Це створювало величезну плутанину в коді
+                і вимагало писати купу перевірок
+                <code>if (result == -1)</code> після кожного виклику функції.
+                Винятки вирішили цю проблему елегантно: вони чітко відділяють
+                нормальний хід програми від аварійного.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/20 dark:border-blue-800/50 dark:text-blue-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="info" class="w-6 h-6 text-blue-500"></i>
+          </div>
+          <div>
+            <h4 class="font-bold mb-2 text-lg">Що відбувається під капотом?</h4>
+            <div class="leading-relaxed">
+              Коли в C#-програмі виникає помилка, наприклад ділення на 0,
+              відбуваються такі чудові речі:
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6 mt-8">
+          <div
+            class="flex bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+          >
+            <div class="text-4xl mr-6 opacity-80">1️⃣</div>
+            <div>
+              <h3 class="text-xl font-bold mb-2">Крок перший</h3>
+              <p class="leading-relaxed">
+                Створюється спеціальний об'єкт-виняток, в якому міститься
+                інформація про виникнення помилки. Усе в C# є об'єктом, і
+                винятки - не виняток. Об'єкти-винятки мають свої класи, і вся
+                різниця між ними та звичайними класами в тому, що вони
+                успадковані від базового класу винятків
+                <span
+                  class="font-mono bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded text-sm text-pink-500"
+                  >(у C# це клас System.Exception)</span
+                >.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="flex bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+          >
+            <div class="text-4xl mr-6 opacity-80">2️⃣</div>
+            <div>
+              <h3 class="text-xl font-bold mb-2">Крок другий</h3>
+              <p class="leading-relaxed">
+                Об'єкт-виняток «викидається». Не надто вдала назва. «Викидання
+                винятку» за своєю сутністю більше схоже на ввімкнення пожежної
+                сигналізації 🚨 або на оповіщення «бойова тривога». Коли в
+                систему «викинуто виняток», програма припиняє працювати в
+                нормальному режимі та починає «роботу за аварійним протоколом».
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="flex bg-gray-50 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+          >
+            <div class="text-4xl mr-6 opacity-80">3️⃣</div>
+            <div>
+              <h3 class="text-xl font-bold mb-2">Крок третій</h3>
+              <p class="leading-relaxed">
+                Виконання поточного методу, в якому виник (викинуто) виняток,
+                негайно завершується. Виняток передається в метод, звідки
+                відбувся виклик, і робота цього методу теж негайно завершується.
+                І так ланцюжком, доки не завершиться метод
+                <span class="font-mono text-pink-500">Main</span>. Одночасно з
+                завершенням методу
+                <span class="font-mono text-pink-500">Main</span> завершується і
+                програма. 💥
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-2xl font-bold mt-12 mb-4">Приклад:</h3>
+
+        <div id="code-block-1"></div>
+
+        <p class="text-lg leading-relaxed mb-4 mt-4">
+          У 20-му рядку виникла помилка - ділення на 0. Середовище виконання
+          (.NET CLR) миттєво створило об'єкт класу
+          <span
+            class="font-mono text-pink-500 bg-gray-100 dark:bg-gray-800 px-1 rounded"
+            >DivideByZeroException</span
+          >
+          і «кинуло» його в систему.
+        </p>
+        <p class="text-lg leading-relaxed mb-4">
+          Метод
+          <span class="font-mono text-indigo-500">Поділимо()</span> відразу
+          завершився, тому на екран не було виведено рядок «Нічого страшного не
+          трапилося: 0.» Програма повернулася в метод
+          <span class="font-mono text-indigo-500">КінецьСвіту()</span>, і
+          ситуація повторилася: у системі є виняток, а значить, метод
+          <span class="font-mono text-indigo-500">КінецьСвіту()</span> теж
+          аварійно завершується. Потім завершується метод
+          <span class="font-mono text-indigo-500">Main</span>, i виконання
+          програми припиняється. 🛑
+        </p>
+        <p class="text-lg leading-relaxed font-semibold">
+          А в чому ж сенс роботи таких винятків? А в тому, що у вашій програмі
+          можна перехоплювати винятки певного типу й реалізовувати свою логіку
+          обробки аварійних ситуацій! 🛠️
+        </p>
+      </section>
+
+      <div
+        class="h-px w-full bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent my-12"
+      ></div>
+
+      <section>
+        <h2 class="text-3xl font-bold mb-6 flex items-center">
+          <span
+            class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 w-10 h-10 rounded-lg flex items-center justify-center mr-3"
+            >2</span
+          >
+          Перехоплення винятків try-catch
+        </h2>
+
+        <p class="text-lg leading-relaxed mb-6">
+          У програмуванні є механізм перехоплення винятків, який дає змогу
+          припинити аварійне завершення методів. Він має такий вигляд: 🕸️
+        </p>
+
+        <div
+          class="bg-[#1e1e1e] text-[#d4d4d4] rounded-xl p-6 font-mono text-sm sm:text-base shadow-lg mb-8 border border-gray-700"
+        >
+          <div class="text-[#569cd6] font-bold mb-1">try</div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код, де може виникнути помилка</div>
+          <div class="text-[#d4d4d4] mb-1">}</div>
+          <div class="flex">
+            <span class="text-[#569cd6] font-bold mr-2">catch</span>
+            <span class="text-[#d4d4d4]">(</span>
+            <span class="text-[#4ec9b0]">ТипВинятку</span>
+            <span class="text-[#9cdcfe] ml-2">ім'я</span>
+            <span class="text-[#d4d4d4]">)</span>
+          </div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код обробки винятку</div>
+          <div class="text-[#d4d4d4]">}</div>
+        </div>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Ця конструкція має назву «блок
+          <span class="font-bold">try-catch</span>».
+        </p>
+        <p class="text-lg leading-relaxed mb-4">
+          Код, в якому можуть виникнути винятки, беруть у фігурні дужки, перед
+          якими пишуть слово
+          <span class="font-mono text-orange-500 font-bold">try</span>
+          (намагатися).
+        </p>
+        <p class="text-lg leading-relaxed mb-4">
+          Після фігурних дужок пишуть ключове слово
+          <span class="font-mono text-orange-500 font-bold">catch</span>,
+          всередині круглих дужок оголошується змінна типу-винятку. Потім
+          ставлять фігурні дужки, всередині яких пишуть код, який потрібно
+          виконати, якщо виникне виняток зазначеного типу.
+        </p>
+        <p class="text-lg leading-relaxed mb-8">
+          Якщо під час виконання «основного коду» винятків не виникло, код
+          усередині блока catch не виконуватиметься. Якщо ж виняток виник, код
+          виконуватиметься (за умови, що тип цього винятку збігається з типом
+          змінної в круглих дужках). ✅
+        </p>
+
+        <h3 class="text-2xl font-bold mb-4">Приклад:</h3>
+
+        <div id="code-block-2"></div>
+
+        <div
+          class="my-10 p-6 rounded-xl border-l-4 shadow-sm transition-colors duration-300 bg-teal-50 border-teal-200 text-teal-900 dark:bg-teal-900/20 dark:border-teal-800/50 dark:text-teal-300"
+        >
+          <div class="flex items-center space-x-3 mb-4">
+            <i data-lucide="search" class="w-6 h-6 text-teal-500"></i>
+            <h4 class="font-bold text-xl">
+              💡 Детальніше: Властивості об'єкта винятку
+            </h4>
+          </div>
+          <div class="leading-relaxed">
+            <p class="mb-4">
+              Зверніть увагу на змінну <code>e</code> у виразі
+              <code>catch(Exception e)</code>. Це не просто пустушка, це
+              справжній об'єкт, який містить величезну кількість корисної
+              інформації про те, що саме пішло не так. Найважливіші властивості:
+            </p>
+            <ul class="list-disc list-inside mb-4 ml-2 space-y-2">
+              <li>
+                <span class="font-bold text-indigo-600 dark:text-indigo-400"
+                  >e.Message</span
+                >
+                — текстове, зрозуміле людині повідомлення про причину помилки
+                (наприклад, <em>"Attempted to divide by zero"</em>).
+              </li>
+              <li>
+                <span class="font-bold text-indigo-600 dark:text-indigo-400"
+                  >e.StackTrace</span
+                >
+                — "шлях" у коді (стек викликів), який показує, в якому саме
+                рядку якого методу і файлу сталася біда. Це найголовніший
+                інструмент програміста для пошуку багів.
+              </li>
+              <li>
+                <span class="font-bold text-indigo-600 dark:text-indigo-400"
+                  >e.TargetSite</span
+                >
+                — метод, який викинув поточний виняток.
+              </li>
+            </ul>
+            <p class="mb-2">
+              Давайте подивимось, як легко ми можемо "прочитати" ці дані
+              всередині блоку catch:
+            </p>
+          </div>
+        </div>
+
+        <div id="code-block-ex-props"></div>
+      </section>
+
+      <div
+        class="h-px w-full bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent my-12"
+      ></div>
+
+      <section>
+        <h2 class="text-3xl font-bold mb-6 flex items-center">
+          <span
+            class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 w-10 h-10 rounded-lg flex items-center justify-center mr-3"
+            >3</span
+          >
+          Декілька блоків catch
+        </h2>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Теоретично всередині блока коду можуть виникати найрізноманітніші
+          винятки. Деякі з них ви захочете обробити в один спосіб, інші — у
+          другий, треті взагалі не будете обробляти. 🔀
+        </p>
+        <p class="text-lg leading-relaxed mb-6">
+          Розробники мов програмування вирішили допомогти вам і дозволили писати
+          після блока try не один блок catch, a декілька.
+        </p>
+
+        <div
+          class="bg-[#1e1e1e] text-[#d4d4d4] rounded-xl p-6 font-mono text-sm sm:text-base shadow-lg mb-8 border border-gray-700 overflow-x-auto"
+        >
+          <div class="text-[#569cd6] font-bold mb-1">try</div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код, де може виникнути помилка</div>
+          <div class="text-[#d4d4d4] mb-1">}</div>
+          <div class="text-[#569cd6] font-bold">
+            catch<span class="text-[#d4d4d4] font-normal">(</span
+            ><span class="text-[#4ec9b0] font-normal">ТипВинятку1</span>
+            <span class="text-[#9cdcfe] font-normal">ім'я1</span
+            ><span class="text-[#d4d4d4] font-normal">)</span>
+          </div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код обробки винятку 1</div>
+          <div class="text-[#d4d4d4] mb-1">}</div>
+          <div class="text-[#569cd6] font-bold">
+            catch<span class="text-[#d4d4d4] font-normal">(</span
+            ><span class="text-[#4ec9b0] font-normal">ТипВинятку2</span>
+            <span class="text-[#9cdcfe] font-normal">ім'я2</span
+            ><span class="text-[#d4d4d4] font-normal">)</span>
+          </div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код обробки винятку 2</div>
+          <div class="text-[#d4d4d4] mb-1">}</div>
+          <div class="text-[#569cd6] font-bold">
+            catch<span class="text-[#d4d4d4] font-normal">(</span
+            ><span class="text-[#4ec9b0] font-normal">ТипВинятку3</span>
+            <span class="text-[#9cdcfe] font-normal">ім'я3</span
+            ><span class="text-[#d4d4d4] font-normal">)</span>
+          </div>
+          <div class="text-[#d4d4d4] mb-1">{</div>
+          <div class="pl-6 text-[#d4d4d4]">код обробки винятку 3</div>
+          <div class="text-[#d4d4d4]">}</div>
+        </div>
+
+        <h3 class="text-2xl font-bold mb-4">Приклад:</h3>
+
+        <div id="code-block-3"></div>
+      </section>
+
+      <div
+        class="h-px w-full bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent my-12"
+      ></div>
+
+      <section>
+        <h2 class="text-3xl font-bold mb-6 flex items-center">
+          <span
+            class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 w-10 h-10 rounded-lg flex items-center justify-center mr-3"
+            >4</span
+          >
+          Порядок блоків catch
+        </h2>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Виняток, який виник у блоці
+          <span
+            class="font-mono text-pink-500 bg-gray-100 dark:bg-gray-800 px-1 rounded"
+            >try</span
+          >, може бути захоплено тільки <strong>одним</strong> блоком
+          <span
+            class="font-mono text-pink-500 bg-gray-100 dark:bg-gray-800 px-1 rounded"
+            >catch</span
+          >. Ситуація, коли під час обробки винятку було б виконано код із
+          кількох блоків catch, неможлива. ⛔
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-900/20 dark:border-yellow-800/50 dark:text-yellow-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="alert-triangle" class="w-6 h-6 text-yellow-500"></i>
+          </div>
+          <div>
+            <h4 class="font-bold mb-2 text-lg">Важливе правило</h4>
+            <div class="leading-relaxed">
+              Порядок блоків <strong>має значення</strong>. Може статися
+              ситуація, коли виняток захоплено кількома блоками. У цьому разі
+              його буде захоплено блоком catch, який стоїть раніше (ближче до
+              блока try).
+            </div>
+          </div>
+        </div>
+
+        <p class="text-lg leading-relaxed mb-8">
+          Як же виникає ситуація, коли один виняток можуть захопити декілька
+          блоків catch? Усі винятки об'єднано в єдину ієрархію за допомогою
+          успадкування див. схему. 🌳
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-purple-50 border-purple-200 text-purple-900 dark:bg-purple-900/20 dark:border-purple-800/50 dark:text-purple-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="cpu" class="w-6 h-6 text-purple-500"></i>
+          </div>
+          <div class="w-full">
+            <h4 class="font-bold mb-2 text-lg">Ієрархія винятків у C#</h4>
+            <div class="leading-relaxed">
+              <p class="mb-4">
+                У C# та всьому .NET всі винятки успадковуються від базового
+                класу <code>Exception</code>. Ось повне дерево найпоширеніших
+                винятків:
+              </p>
+
+              <!-- Контейнер для дерева з прокруткою -->
+              <div
+                class="p-4 bg-[#1e1e1e] rounded-xl border border-gray-700 shadow-inner overflow-x-auto w-full relative"
+              >
+                <!-- Блок з деревом -->
+                <div class="w-max pb-2 pr-4" id="hierarchy-tree-root"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Об'єкт-виняток типу
+          <span class="font-mono text-pink-500">DivideByZeroException</span>
+          може бути присвоєно змінній типу DivideByZeroException, a також
+          змінним його класів-предків: SystemException та Exception.
+        </p>
+        <p class="text-lg leading-relaxed mb-4">
+          Так, ще плюс один приклад застосування спадкування та поліморфізму в
+          скарбничку! 😉
+        </p>
+
+        <p class="text-lg leading-relaxed mb-4">
+          Ось цей код відмінно компілюватиметься:
+        </p>
+
+        <div
+          class="bg-[#1e1e1e] text-[#d4d4d4] rounded-xl p-4 font-mono text-sm shadow-inner mb-8"
+        >
+          <div>
+            <span class="text-[#4ec9b0]">DivideByZeroException</span>
+            <span class="text-[#9cdcfe]">ae</span> =
+            <span class="text-[#569cd6]">new</span>
+            <span class="text-[#4ec9b0]">DivideByZeroException</span>();
+          </div>
+          <div>
+            <span class="text-[#4ec9b0]">SystemException</span>
+            <span class="text-[#9cdcfe]">sysEx</span> =
+            <span class="text-[#569cd6]">new</span>
+            <span class="text-[#4ec9b0]">DivideByZeroException</span>();
+          </div>
+          <div>
+            <span class="text-[#4ec9b0]">Exception</span>
+            <span class="text-[#9cdcfe]">exception</span> =
+            <span class="text-[#569cd6]">new</span>
+            <span class="text-[#4ec9b0]">DivideByZeroException</span>();
+          </div>
+          <div>
+            <span class="text-[#569cd6]">object</span>
+            <span class="text-[#9cdcfe]">obj</span> =
+            <span class="text-[#569cd6]">new</span>
+            <span class="text-[#4ec9b0]">DivideByZeroException</span>();
+          </div>
+        </div>
+
+        <p class="text-lg leading-relaxed mb-6">
+          Тому й перехопити виняток типу DivideByZeroException можуть blocks
+          catch будь-якого з наведених вище типів. У прикладі вище виняток може
+          бути перехоплено і блоком
+          <span
+            class="font-mono bg-gray-100 dark:bg-gray-800 px-1 rounded text-sm"
+            >catch (Exception e)</span
+          >, i блоком
+          <span
+            class="font-mono bg-gray-100 dark:bg-gray-800 px-1 rounded text-sm"
+            >catch (DivideByZeroException e)</span
+          >. Його буде захоплено тим блоком, який стоїть ближче до блока try -
+          <strong>першим блоком catch</strong>.
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/20 dark:border-blue-800/50 dark:text-blue-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="info" class="w-6 h-6 text-blue-500"></i>
+          </div>
+          <div>
+            <h4 class="font-bold mb-2 text-lg">Порада 🤓</h4>
+            <div class="leading-relaxed">
+              Щоб уникнути несподіванок, краще блоки catch, які можуть захопити
+              майже всі винятки (наприклад, <code>Exception</code>), розміщувати
+              ближче до <strong>кінця списку</strong> блоків catch. Тип
+              Exception узагалі здатний перехоплювати всі можливі винятки; якщо
+              його розмістити в першому блоці catch, код не скомпілюється,
+              оскільки компілятор розуміє, що в коді є недосяжні блоки.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div
+        class="h-px w-full bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent my-12"
+      ></div>
+
+      <section>
+        <h2
+          class="text-3xl font-bold mb-6 text-indigo-600 dark:text-indigo-400"
+        >
+          Види винятків 🧬
+        </h2>
+
+        <h3 class="text-2xl font-bold mb-4">1. Основні гілки ієрархії</h3>
+        <p class="text-lg leading-relaxed mb-4">
+          Усі винятки в C# поділяються на декілька основних видів, які насправді
+          є класами, успадкованими один від одного.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+          <div
+            class="bg-gray-50 dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"
+          >
+            <h4 class="font-bold text-xl text-indigo-500 mb-2">
+              Клас System.Exception
+            </h4>
+            <p class="text-sm">
+              Найбільш базовим класом для всіх винятків є клас System.Exception.
+              Він містить код, який записує поточний стек-трейс викликів
+              функцій. В оператор throw можна передати лише об'єкт цього класу
+              або його спадкоємця. Це головний предок для всіх помилок у .NET.
+            </p>
+          </div>
+          <div
+            class="bg-red-50 dark:bg-red-900/10 p-5 rounded-xl shadow-sm border border-red-100 dark:border-red-900/30"
+          >
+            <h4 class="font-bold text-xl text-red-500 mb-2">
+              Клас SystemException
+            </h4>
+            <p class="text-sm">
+              Об'єкти типу SystemException створює CLR (Common Language Runtime)
+              у разі виникнення системних помилок під час виконання. Наприклад,
+              нестача пам'яті, звернення до відсутнього індексу масиву тощо.
+              Зазвичай це серйозні проблеми, які генеруються самою системою.
+            </p>
+          </div>
+          <div
+            class="bg-yellow-50 dark:bg-yellow-900/10 p-5 rounded-xl shadow-sm border border-yellow-100 dark:border-yellow-900/30"
+          >
+            <h4
+              class="font-bold text-xl text-yellow-600 dark:text-yellow-500 mb-2"
+            >
+              Клас ApplicationException
+            </h4>
+            <p class="text-sm">
+              Історично передбачалося, що це буде базовий клас для винятків, які
+              створюються та викидаються безпосередньо в користувацьких
+              застосунках. Хоча зараз Microsoft рекомендує успадковувати власні
+              кастомні винятки безпосередньо від класу Exception.
+            </p>
+          </div>
+          <div
+            class="bg-green-50 dark:bg-green-900/10 p-5 rounded-xl shadow-sm border border-green-100 dark:border-green-900/30"
+          >
+            <h4
+              class="font-bold text-xl text-green-600 dark:text-green-500 mb-2"
+            >
+              Специфічні винятки
+            </h4>
+            <p class="text-sm">
+              Це конкретні помилки (DivideByZeroException, FileNotFoundException
+              тощо), що виникають під час роботи багатьох методів. Мета кожного
+              такого викинутого винятку - бути захопленим тим конкретним блоком
+              catch, який знає, що потрібно зробити в цій ситуації.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="text-2xl font-bold mb-4 mt-12">
+          2. Множинне перехоплення винятків 🤹
+        </h3>
+        <p class="text-lg leading-relaxed mb-4">
+          Програмісти дуже не люблять дублювання коду. Однак під час обробки
+          винятків часто виникають ситуації, коли після блоку try слідує кілька
+          блоків catch з однаковим кодом. Або може бути, наприклад, 3
+          catch-блоки з одним кодом і ще 2 catch-блоки з іншим. Стандартна
+          взагалі-то ситуація.
+        </p>
+
+        <div
+          class="my-6 p-5 rounded-xl border-l-4 shadow-sm flex items-start space-x-4 transition-colors duration-300 bg-purple-50 border-purple-200 text-purple-900 dark:bg-purple-900/20 dark:border-purple-800/50 dark:text-purple-300"
+        >
+          <div class="shrink-0 mt-1">
+            <i data-lucide="cpu" class="w-6 h-6 text-purple-500"></i>
+          </div>
+          <div class="w-full">
+            <h4 class="font-bold mb-2 text-lg">🔥 Фільтри винятків у C#</h4>
+            <div class="leading-relaxed">
+              <p class="mb-4">
+                Для уникнення дублювання коду в C# використовується ключове
+                слово <strong><code class="text-[#569cd6]">when</code></strong
+                >, яке дозволяє фільтрувати винятки за будь-якою умовою, а не
+                лише за типом!
+              </p>
+
+              <div
+                class="bg-[#1e1e1e] text-[#d4d4d4] rounded-lg p-4 font-mono text-sm overflow-x-auto"
+              >
+                <pre><code><span class="text-[#569cd6]">try</span>
+{
+    <span class="text-[#57a64a]">// код, де може виникнути помилка</span>
+}
+<span class="text-[#569cd6]">catch</span> (<span class="text-[#4ec9b0]">Exception</span> <span class="text-[#9cdcfe]">ex</span>) <span class="text-[#569cd6] font-bold">when</span> (<span class="text-[#9cdcfe]">ex</span> <span class="text-[#569cd6]">is</span> <span class="text-[#4ec9b0]">DivideByZeroException</span> || <span class="text-[#9cdcfe]">ex</span> <span class="text-[#569cd6]">is</span> <span class="text-[#4ec9b0]">ArgumentNullException</span>)
+{
+    <span class="text-[#57a64a]">// спільний код обробки для обох типів винятків!</span>
+}
+<span class="text-[#569cd6]">catch</span> (<span class="text-[#4ec9b0]">Exception</span> <span class="text-[#9cdcfe]">ex</span>) <span class="text-[#569cd6] font-bold">when</span> (<span class="text-[#9cdcfe]">ex</span>.Message.<span class="text-[#dcdcaa]">Contains</span>(<span class="text-[#d69d85]">"Світ"</span>))
+{
+    <span class="text-[#57a64a]">// можна фільтрувати навіть за текстом повідомлення!</span>
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer
+        class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-gray-500 dark:text-gray-400 text-sm"
+      >
+        <p>✨ Дякую за увагу!</p>
+        <p class="mt-2">© 2026 GlebKievsky. Всі права захищено.</p>
+      </footer>
+    </main>
+
+    <!-- Скрипти логіки -->
+    <script>
+      // --- Підсвічування коду ---
+      const highlightCSharp = (code) => {
+        const str = `("(?:\\\\"|[^"])*")`;
+        const comment = `(\\/\\/.*)`;
+        const keyword = `(\\b(?:class|static|void|string|int|public|try|catch|finally|throw|new|if|when|is|object|using|var|base|return|true|false|private|protected|null)\\b)`;
+        const type = `(\\b(?:Program|Console|Exception|DivideByZeroException|FileStream|ArgumentNullException|SystemException|FileMode|MyCustomException|IDisposable|MethodA|MethodB|ArgumentException)\\b)`;
+        const method = `(\\b(?:Main|WriteLine|КінецьСвіту|Поділимо|ЗапуститиАдроннийКолайдер|Calculate|Close|Contains|MethodA|MethodB|CheckAge|PrintMessage|CalculateTax)\\b)(?=\\s*\\()`;
+        const number = `(\\b\\d+\\b)`;
+        const variable = `(\\b(?:args|n|e|except|source|ex|x|y|d|Open|message|innerException|stream|age|tax|div|result)\\b)`;
+        const ident = `([a-zA-Z_а-яА-ЯіІїЇєЄґҐ][a-zA-Z0-9_а-яА-ЯіІїЇєЄґҐ]*)`;
+        const punct = `([^a-zA-Z0-9_"\\sа-яА-ЯіІїЇєЄґҐ]+)`;
+        const ws = `(\\s+)`;
+
+        const tokenRegex = new RegExp(
+          `${str}|${comment}|${keyword}|${type}|${method}|${number}|${variable}|${ident}|${punct}|${ws}`,
+          "g",
+        );
+
+        const escapeHTML = (s) =>
+          s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        let result = "";
+        let match;
+        while ((match = tokenRegex.exec(code)) !== null) {
+          if (match[1])
+            result += `<span style="color: #d69d85">${escapeHTML(match[1])}</span>`;
+          else if (match[2])
+            result += `<span style="color: #57a64a">${escapeHTML(match[2])}</span>`;
+          else if (match[3])
+            result += `<span style="color: #569cd6">${escapeHTML(match[3])}</span>`;
+          else if (match[4])
+            result += `<span style="color: #4ec9b0">${escapeHTML(match[4])}</span>`;
+          else if (match[5])
+            result += `<span style="color: #dcdcaa">${escapeHTML(match[5])}</span>`;
+          else if (match[6])
+            result += `<span style="color: #b5cea8">${escapeHTML(match[6])}</span>`;
+          else if (match[7])
+            result += `<span style="color: #9cdcfe">${escapeHTML(match[7])}</span>`;
+          else if (match[8])
+            result += `<span style="color: #d4d4d4">${escapeHTML(match[8])}</span>`;
+          else if (match[9])
+            result += `<span style="color: #d4d4d4">${escapeHTML(match[9])}</span>`;
+          else if (match[10]) result += match[10];
+        }
+        return result;
+      };
+
+      // --- Дані для інтерактивних блоків ---
+      const codeBlocksData = [
+        {
+          id: "code-block-1",
+          title: "Program.cs",
+          code: `class Program\n{\n    static void Main(string[] args)\n    {\n        Console.WriteLine("Увага! Підготовка до кінця світу");\n        КінецьСвіту();\n        Console.WriteLine("Кінець світу успішно завершено");\n    }\n\n    public static void КінецьСвіту()\n    {\n        Console.WriteLine("Робимо щось важливе");\n        Поділимо(0);\n        Console.WriteLine("чудово працює");\n    }\n\n    public static void Поділимо(int n)\n    {\n        Console.WriteLine("Нічого страшного не трапиться: " + n);\n        Console.WriteLine(2 / n);\n        Console.WriteLine("Нічого страшного не трапилося: " + n);\n    }\n}`,
+          output: `Увага! Підготовка до кінця світу\nРобимо щось важливе\nНічого страшного не трапиться: 0\n\nUnhandled exception. System.DivideByZeroException: Attempted to divide by zero.\n   at Program.Поділимо(Int32 n)\n   at Program.КінецьСвіту()\n   at Program.Main(String[] args)`,
+        },
+        {
+          id: "code-block-2",
+          title: "Collider.cs",
+          code: `class Program\n{\n    static void Main(string[] args)\n    {\n        Console.WriteLine("Адронний колайдер запущено");\n        try\n        {\n            ЗапуститиАдроннийКолайдер(1);\n            ЗапуститиАдроннийКолайдер(0);\n        }\n        catch(Exception e)\n        {\n            Console.WriteLine("Помилка! Перехоплено виняток");\n            Console.WriteLine("Планету засмоктало в чорну діру!");\n        }\n        Console.WriteLine("Адронний колайдер зупинено");\n    }\n\n    public static void ЗапуститиАдроннийКолайдер(int n)\n    {\n        Console.WriteLine("Усе чудово працює: " + n);\n        Console.WriteLine(2 / n);\n        Console.WriteLine("Жодної проблеми немає: " + n);\n    }\n}`,
+          output: `Адронний колайдер запущено\nУсе чудово працює: 1\nЖодної проблеми немає: 1\nУсе чудово працює: 0\nПомилка! Перехоплено виняток\nПланету засмоктало в чорну діру!\nАдронний колайдер зупинено`,
+        },
+        {
+          id: "code-block-ex-props",
+          title: "ExceptionProperties.cs",
+          code: `try\n{\n    int n = 0;\n    int result = 100 / n;\n}\ncatch(Exception e)\n{\n    Console.WriteLine("--- ІНФОРМАЦІЯ ПРО ПОМИЛКУ ---");\n    Console.WriteLine("Повідомлення (Message): " + e.Message);\n    Console.WriteLine("Джерело (Source): " + e.Source);\n    Console.WriteLine("\\nСтек викликів (StackTrace):\\n" + e.StackTrace);\n}`,
+          output: `--- ІНФОРМАЦІЯ ПРО ПОМИЛКУ ---\nПовідомлення (Message): Attempted to divide by zero.\nДжерело (Source): Program\n\nСтек викликів (StackTrace):\n   at Program.Main(String[] args) in /app/Program.cs:line 4`,
+        },
+        {
+          id: "code-block-3",
+          title: "MultipleCatch.cs",
+          code: `class Program\n{\n    static void Main(string[] args)\n    {\n        Console.WriteLine("Початок методу Main");\n        try\n        {\n            Calculate(0);\n        }\n        catch (DivideByZeroException e)\n        {\n            Console.WriteLine("Було ділення на 0");\n        }\n        catch (Exception e)\n        {\n            Console.WriteLine("Перехоплено якийсь виняток");\n        }\n        Console.WriteLine("Кінець методу Main");\n    }\n\n    public static void Calculate(int n)\n    {\n        Console.WriteLine("Calculate початок: " + n);\n        Console.WriteLine(2 / n);\n        Console.WriteLine("Calculate кінець: " + n);\n    }\n}`,
+          output: `Початок методу Main\nCalculate початок: 0\nБуло ділення на 0\nКінець методу Main`,
+        },
+        {
+          id: "code-block-4",
+          title: "ThrowExample.cs",
+          code: `try\n{\n    int d = 2 / 0;\n}\ncatch (Exception except)\n{\n    Console.WriteLine("Перехопили виняток");\n    throw except; // Знову викидаємо його вище!\n}`,
+          output: `Перехопили виняток\nUnhandled exception. System.DivideByZeroException: Attempted to divide by zero.`,
+        },
+        {
+          id: "code-block-throw-simple1",
+          title: "AgeValidator.cs",
+          code: `class Program\n{\n    static void Main()\n    {\n        CheckAge(-5);\n    }\n\n    public static void CheckAge(int age)\n    {\n        if (age < 0)\n        {\n            // Створюємо та викидаємо новий виняток\n            throw new ArgumentException("Вік не може бути від'ємним!");\n        }\n        Console.WriteLine("Вік коректний: " + age);\n    }\n}`,
+          output: `Unhandled exception. System.ArgumentException: Вік не може бути від'ємним!\n   at Program.CheckAge(Int32 age)\n   at Program.Main()`,
+        },
+        {
+          id: "code-block-throw-simple2",
+          title: "MessagePrinter.cs",
+          code: `class Program\n{\n    static void Main()\n    {\n        PrintMessage(null);\n    }\n\n    public static void PrintMessage(string message)\n    {\n        if (message == null)\n        {\n            // Спеціальний виняток для порожніх параметрів\n            throw new ArgumentNullException("Повідомлення не може бути порожнім!");\n        }\n        Console.WriteLine(message);\n    }\n}`,
+          output: `Unhandled exception. System.ArgumentNullException: Повідомлення не може бути порожнім!\n   at Program.PrintMessage(String message)\n   at Program.Main()`,
+        },
+        {
+          id: "code-block-throw-diff-1",
+          title: "OriginalError.cs",
+          code: `class Program\n{\n    static void Main()\n    {\n        try { CalculateTax(); }\n        catch (Exception ex) { Console.WriteLine(ex.StackTrace); }\n    }\n\n    static void CalculateTax()\n    {\n        int tax = 100;\n        int div = 0;\n        int result = tax / div; // Помилка виникає ТУТ (рядок 12)\n    }\n}`,
+          output: `   at Program.CalculateTax() in /app/Program.cs:line 12\n   at Program.Main() in /app/Program.cs:line 5`,
+        },
+        {
+          id: "code-block-throw-diff-2",
+          title: "ThrowExExample.cs",
+          code: `class Program\n{\n    static void Main()\n    {\n        try { CalculateTax(); }\n        catch (Exception ex) { Console.WriteLine(ex.StackTrace); }\n    }\n\n    static void CalculateTax()\n    {\n        try \n        { \n            int tax = 100; int div = 0; int result = tax / div; \n        }\n        catch (Exception ex)\n        {\n            // ПОГАНО: перезапис стеку викликів!\n            throw ex; // (рядок 18)\n        }\n    }\n}`,
+          output: `   at Program.CalculateTax() in /app/Program.cs:line 18\n   at Program.Main() in /app/Program.cs:line 5`,
+        },
+        {
+          id: "code-block-throw-diff-3",
+          title: "ThrowCorrectExample.cs",
+          code: `class Program\n{\n    static void Main()\n    {\n        try { CalculateTax(); }\n        catch (Exception ex) { Console.WriteLine(ex.StackTrace); }\n    }\n\n    static void CalculateTax()\n    {\n        try \n        { \n            int tax = 100; int div = 0; int result = tax / div; // (рядок 13)\n        }\n        catch (Exception ex)\n        {\n            // ДОБРЕ: збереження оригінального стеку викликів!\n            throw; \n        }\n    }\n}`,
+          output: `   at Program.CalculateTax() in /app/Program.cs:line 13\n   at Program.Main() in /app/Program.cs:line 5`,
+        },
+        {
+          id: "code-block-custom-ex",
+          title: "CustomException.cs",
+          code: `// Створюємо свій клас винятку, успадковуючи Exception\npublic class MyCustomException : Exception\n{\n    // Конструктор за замовчуванням\n    public MyCustomException() { }\n\n    // Конструктор із повідомленням\n    public MyCustomException(string message) \n        : base(message) { }\n\n    // Конструктор із повідомленням та внутрішнім винятком\n    public MyCustomException(string message, Exception innerException) \n        : base(message, innerException) { }\n}\n\n// Використання:\n// throw new MyCustomException("Сталася специфічна помилка!");`,
+          output: `(Компіляція пройшла успішно)`,
+        },
+        {
+          id: "code-block-5",
+          title: "FinallyExample.cs",
+          code: `FileStream source = null;\ntry\n{\n    source = new FileStream("c:\\\\note.txt", FileMode.Open);\n    // Читаємо дані...\n}\ncatch (Exception except)\n{\n    Console.WriteLine("Перехопили виняток: файл не знайдено!");\n    throw except;\n}\nfinally\n{\n    // Цей блок виконається завжди!\n    if (source != null)\n    {\n        source.Close();\n        Console.WriteLine("Потік успішно закрито.");\n    }\n}`,
+          output: `Перехопили виняток: файл не знайдено!\nUnhandled exception. System.IO.FileNotFoundException...`,
+        },
+        {
+          id: "code-block-using",
+          title: "Using.cs",
+          code: `// Цей компактний код:\nusing (var stream = new FileStream("log.txt", FileMode.Open))\n{\n    // Робота з файлом\n}\n\n// Абсолютно еквівалентний цьому довгому коду:\nFileStream stream = null;\ntry\n{\n    stream = new FileStream("log.txt", FileMode.Open);\n    // Робота з файлом\n}\nfinally\n{\n    if (stream != null)\n        stream.Dispose(); // автоматично закриває потік\n}`,
+          output: `(Компіляція пройшла успішно)`,
+        },
+      ];
+
+      const renderCodeBlocks = () => {
+        codeBlocksData.forEach((data) => {
+          const container = document.getElementById(data.id);
+          if (!container) return;
+
+          container.innerHTML = `
+                    <div class="interactive-code-block my-8 rounded-xl overflow-hidden shadow-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 transition-colors duration-300">
+                        <div class="flex items-center justify-between px-4 py-3 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-2">
+                                <div class="flex space-x-1.5">
+                                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                </div>
+                                <span class="ml-4 font-mono text-sm text-gray-600 dark:text-gray-400 font-semibold">${data.title}</span>
+                            </div>
+                            <button class="run-btn flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-bold transition-all bg-indigo-500 hover:bg-indigo-600 text-white shadow-md hover:shadow-lg active:scale-95">
+                                <span class="btn-idle flex items-center space-x-1"><i data-lucide="play" class="w-4 h-4"></i><span>Виконати код</span></span>
+                                <span class="btn-running hidden animate-pulse">Запуск...</span>
+                                <span class="btn-done hidden flex items-center space-x-1"><i data-lucide="check-circle" class="w-4 h-4"></i><span>Виконано</span></span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col lg:flex-row">
+                            <div class="lg:w-[60%] p-4 bg-[#1e1e1e] overflow-x-auto text-sm font-mono leading-relaxed border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-700">
+                                <pre class="text-[#d4d4d4]"><code>${highlightCSharp(data.code)}</code></pre>
+                            </div>
+                            <div class="lg:w-[40%] relative bg-black dark:bg-[#0d0d0d] p-4 text-green-400 font-mono text-sm min-h-[150px]">
+                                <div class="flex items-center space-x-2 mb-3 text-gray-500">
+                                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                                    <span>Консоль (Виведення на екран)</span>
+                                </div>
+                                <div class="idle-state absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm text-gray-400">
+                                    <i data-lucide="play" class="w-8 h-8 mb-2 opacity-50"></i>
+                                    <p>Натисніть "Виконати код", щоб побачити результат</p>
+                                </div>
+                                <div class="running-state hidden flex space-x-2 items-center text-indigo-400 mt-4">
+                                    <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                                    <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                                    <div class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                                    <span class="ml-2 animate-pulse">Компіляція та запуск...</span>
+                                </div>
+                                <div class="done-state hidden mt-2 animate-fade-in">
+                                    <pre class="whitespace-pre-wrap">${data.output}</pre>
+                                    <div class="mt-4 flex items-center text-xs text-gray-500">
+                                        <span class="text-green-500 mr-2">➜</span> Програма успішно завершена.
+                                        <button class="clear-btn ml-auto hover:text-white underline">Очистити</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+          // Add Interactivity
+          const btn = container.querySelector(".run-btn");
+          const btnIdle = container.querySelector(".btn-idle");
+          const btnRunning = container.querySelector(".btn-running");
+          const btnDone = container.querySelector(".btn-done");
+          const idleState = container.querySelector(".idle-state");
+          const runningState = container.querySelector(".running-state");
+          const doneState = container.querySelector(".done-state");
+          const clearBtn = container.querySelector(".clear-btn");
+
+          btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            btn.disabled = true;
+
+            btn.classList.remove(
+              "bg-indigo-500",
+              "hover:bg-indigo-600",
+              "active:scale-95",
+              "hover:shadow-lg",
+            );
+            btn.classList.add("bg-indigo-500", "cursor-default");
+
+            btnIdle.classList.add("hidden");
+            btnRunning.classList.remove("hidden");
+            idleState.classList.add("hidden");
+            runningState.classList.remove("hidden");
+
+            setTimeout(() => {
+              btn.classList.remove("bg-indigo-500", "text-white");
+              btn.classList.add(
+                "bg-green-100",
+                "text-green-700",
+                "dark:bg-green-900/30",
+                "dark:text-green-400",
+              );
+
+              btnRunning.classList.add("hidden");
+              btnDone.classList.remove("hidden");
+              runningState.classList.add("hidden");
+              doneState.classList.remove("hidden");
+            }, 600);
+          });
+
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              btn.disabled = false;
+              btn.classList.add(
+                "bg-indigo-500",
+                "hover:bg-indigo-600",
+                "text-white",
+                "shadow-md",
+                "hover:shadow-lg",
+                "active:scale-95",
+              );
+              btn.classList.remove(
+                "bg-green-100",
+                "text-green-700",
+                "dark:bg-green-900/30",
+                "dark:text-green-400",
+                "cursor-default",
+              );
+
+              btnDone.classList.add("hidden");
+              btnIdle.classList.remove("hidden");
+              doneState.classList.add("hidden");
+              idleState.classList.remove("hidden");
+            });
+          }
+        });
+      };
+
+      // --- Генерація ієрархічного дерева ---
+      const exceptionData = {
+        name: "Object",
+        children: [
+          {
+            name: "System.Exception",
+            children: [
+              {
+                name: "SystemException",
+                children: [
+                  {
+                    name: "ArgumentException",
+                    children: [
+                      { name: "ArgumentNullException" },
+                      { name: "ArgumentOutOfRangeException" },
+                    ],
+                  },
+                  {
+                    name: "ArithmeticException",
+                    children: [
+                      { name: "DivideByZeroException" },
+                      { name: "OverflowException" },
+                    ],
+                  },
+                  { name: "FormatException" },
+                  { name: "IndexOutOfRangeException" },
+                  { name: "InvalidCastException" },
+                  {
+                    name: "InvalidOperationException",
+                    children: [{ name: "ObjectDisposedException" }],
+                  },
+                  {
+                    name: "IOException",
+                    children: [
+                      { name: "FileNotFoundException" },
+                      { name: "DirectoryNotFoundException" },
+                    ],
+                  },
+                  { name: "NotImplementedException" },
+                  {
+                    name: "NotSupportedException",
+                    children: [{ name: "PlatformNotSupportedException" }],
+                  },
+                  { name: "NullReferenceException" },
+                  {
+                    name: "OperationCanceledException",
+                    children: [{ name: "TaskCanceledException" }],
+                  },
+                  { name: "OutOfMemoryException" },
+                  { name: "StackOverflowException" },
+                  { name: "TypeInitializationException" },
+                  {
+                    name: "UnauthorizedAccessException",
+                    children: [{ name: "SecurityException" }],
+                  },
+                ],
+              },
+              { name: "ApplicationException" },
+              { name: "AggregateException" },
+            ],
+          },
+        ],
+      };
+
+      function generateTreeHTML(node) {
+        const isRoot = node.name === "Object";
+        const isSystemException = node.name === "System.Exception";
+
+        let nodeStyle =
+          "bg-[#252526] border-[#3e3e42] text-[#4ec9b0] hover:border-[#569cd6] hover:bg-[#2d2d30] whitespace-nowrap";
+        if (isRoot) {
+          nodeStyle =
+            "bg-[#569cd6] text-white border-[#569cd6] font-bold shadow-md whitespace-nowrap";
+        } else if (isSystemException) {
+          nodeStyle =
+            "bg-[#4ec9b0] text-[#1e1e1e] border-[#4ec9b0] font-bold shadow-sm whitespace-nowrap";
+        }
+
+        let html = `<div class="flex items-center group">
+                <div class="px-3 py-1 border rounded-md text-xs font-mono z-10 transition-colors duration-200 cursor-default ${nodeStyle}">
+                    ${node.name}
+                </div>`;
+
+        if (node.children && node.children.length > 0) {
+          html += `<div class="flex items-center"><div class="w-3 h-px bg-[#555]"></div><div class="flex flex-col">`;
+
+          node.children.forEach((child, index) => {
+            const isFirst = index === 0;
+            const isLast = index === node.children.length - 1;
+            const isOnly = node.children.length === 1;
+
+            html += `<div class="flex items-center relative py-1">`;
+            if (!isOnly) {
+              let top = isFirst ? "50%" : "0";
+              let bottom = isLast ? "50%" : "0";
+              html += `<div class="absolute left-0 w-px bg-[#555]" style="top: ${top}; bottom: ${bottom};"></div>`;
+            }
+            html += `<div class="w-4 h-px bg-[#555] relative flex items-center justify-end">
+                        <div class="w-0 h-0 border-y-[3px] border-y-transparent border-l-[4px] border-l-[#555] translate-x-[3px]"></div>
+                    </div>`;
+            html += generateTreeHTML(child);
+            html += `</div>`;
+          });
+
+          html += `</div></div>`;
+        }
+        html += `</div>`;
+        return html;
+      }
+
+      // --- Перемикач тем ---
+      const themeBtns = {
+        light: document.getElementById("theme-light"),
+        system: document.getElementById("theme-system"),
+        dark: document.getElementById("theme-dark"),
+      };
+
+      function updateThemeUI() {
+        const baseClasses =
+          "theme-btn p-2 rounded-full flex items-center transition-all duration-300 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300";
+        const activeClassesMap = {
+          light: "bg-white dark:bg-gray-600 shadow-md text-yellow-500",
+          system: "bg-white dark:bg-gray-600 shadow-md text-blue-500",
+          dark: "bg-white dark:bg-gray-600 shadow-md text-indigo-400",
+        };
+
+        Object.keys(themeBtns).forEach((key) => {
+          themeBtns[key].className = baseClasses;
+          if (key === currentTheme) {
+            themeBtns[key].className += " " + activeClassesMap[key];
+            themeBtns[key].classList.remove(
+              "text-gray-500",
+              "hover:text-gray-700",
+              "dark:hover:text-gray-300",
+            );
+          }
+        });
+      }
+
+      function setTheme(theme) {
+        currentTheme = theme;
+        const isDark = theme === "dark" || (theme === "system" && checkDark());
+        document.documentElement.classList.toggle("dark", isDark);
+        updateThemeUI();
+      }
+
+      Object.keys(themeBtns).forEach((key) => {
+        themeBtns[key].addEventListener("click", () => setTheme(key));
+      });
+
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", () => {
+          if (currentTheme === "system") setTheme("system");
+        });
+
+      // --- Ініціалізація ---
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("hierarchy-tree-root").innerHTML =
+          generateTreeHTML(exceptionData);
+        renderCodeBlocks();
+        updateThemeUI();
+        lucide.createIcons();
+      });
+    </script>
+  </body>
+</html>
